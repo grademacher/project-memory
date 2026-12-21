@@ -40,7 +40,9 @@ test('default: header, pointer, Hard constraints and Open lessons, in order', ()
 });
 
 test('no Active, Awaiting verification, Queue, Parked or Sessions text is injected', () => {
-  const out = build(docs(), { deadEndCheck: true });
+  const m = docs();
+  // The random folder name is part of the context and can itself contain "q1".
+  const out = build(m, { deadEndCheck: true }).split(m).join('');
   for (const s of ['doing A', 'check B', 'q1', 'park', '· s3 ·', 'Active', 'Queue', 'Sessions']) {
     assert.ok(!out.includes(s), s);
   }
