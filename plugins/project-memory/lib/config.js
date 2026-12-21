@@ -21,4 +21,8 @@ const deadEndCheckOn = (config) => config.deadEndCheck === true;
 const roadmapKeep = (config) =>
   Array.isArray(config.roadmapKeep) ? config.roadmapKeep.filter((s) => typeof s === 'string' && s.trim()) : [];
 
-module.exports = { configPath, readConfig, deadEndCheckOn, roadmapKeep };
+// The Todoist project new tasks go to, or null: Todoist sync is off unless one is named.
+const todoistProject = (config) =>
+  typeof config.todoistProject === 'string' && config.todoistProject.trim() ? config.todoistProject.trim() : null;
+
+module.exports = { configPath, readConfig, deadEndCheckOn, roadmapKeep, todoistProject };

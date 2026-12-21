@@ -196,3 +196,17 @@ test('keep list also silences Active and legacy working agreements notes', () =>
   assert.strictEqual(r.notes.legacyWorkingAgreements, false);
   assert.strictEqual(headings(r.text)[0], 'Working agreements');
 });
+
+test('Todoist link lines in item bodies survive tidying untouched', () => {
+  const item = [
+    '### Sync (in progress)',
+    'Next: wire it up',
+    'Todoist: https://app.todoist.com/app/task/abc',
+    '```',
+    'Todoist: https://app.todoist.com/app/task/example',
+    '```',
+  ].join('\n');
+  const r = tidy(`## Queue\n${item}\n\n## Hard constraints\n- h\n`);
+  assert.strictEqual(headings(r.text)[0], 'Hard constraints');
+  assert.ok(r.text.includes(`${item}\n`), r.text);
+});

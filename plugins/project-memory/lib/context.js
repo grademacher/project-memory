@@ -82,11 +82,17 @@ function fitToCap(head, sections, notice) {
   return out;
 }
 
-function buildContext({ memDir, sessionId, unprocessed, deadEndCheck }) {
-  const head = [
+function buildContext({ memDir, sessionId, unprocessed, deadEndCheck, todoistProject }) {
+  const lines = [
     `Project memory is active (folder: ${memDir}, session ${sessionId}).`,
     `The plan and history live in ${memDir}: roadmap.md, history.md, research/ — read them when the user asks or when you need them.`,
-  ].join('\n');
+  ];
+  if (todoistProject) {
+    lines.push(
+      `Todoist sync is on (Todoist project: ${todoistProject}): when you change roadmap.md, follow the Todoist sync section of the project-memory skill.`
+    );
+  }
+  const head = lines.join('\n');
   const n = (unprocessed || []).length;
   const notice = n
     ? `${n} earlier session(s) weren't wrapped up — offer to fold them into this session's wrap-up.`
