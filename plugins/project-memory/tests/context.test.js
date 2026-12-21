@@ -21,8 +21,9 @@ function docs(over = {}) {
   for (const [f, c] of Object.entries(files)) if (c !== null) fs.writeFileSync(path.join(m, f), c);
   return m;
 }
-const build = (m, { unprocessed = [], deadEndCheck = false } = {}) =>
-  buildContext({ memDir: m, sessionId: 'sess1', unprocessed, deadEndCheck });
+const TODOIST = 'Todoist sync is on (Todoist project: Work): when you change roadmap.md, follow the Todoist sync section of the project-memory skill.';
+const build = (m, { unprocessed = [], deadEndCheck = false, todoistProject = null } = {}) =>
+  buildContext({ memDir: m, sessionId: 'sess1', unprocessed, deadEndCheck, todoistProject });
 
 test('default: header, pointer, Hard constraints and Open lessons, in order', () => {
   const m = docs();
@@ -132,6 +133,15 @@ test('huge Hard constraints: capped at 8000, header and notice kept', () => {
   assert.ok(out.includes("1 earlier session(s) weren't wrapped up"));
   assert.ok(out.includes('… (truncated — read roadmap.md)'));
   assert.ok(!out.includes('tried X'), 'Dead ends go before Hard constraints are cut');
+  const synced = build(m, { unprocessed: ['x'], deadEndCheck: true, todoistProject: 'Work' });
+  assert.ok(synced.length <= 8000, String(synced.length));
+  assert.ok(synced.includes(TODOIST));
+});
+
+test('Todoist line appears only when a Todoist project is set', () => {
+  const m = docs();
+  assert.ok(build(m, { todoistProject: 'Work' }).split('\n').includes(TODOIST));
+  assert.ok(!build(m).includes('Todoist'));
 });
 
 test('legacy roadmap: Working agreements injected when there is no Hard constraints section', () => {

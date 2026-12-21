@@ -132,3 +132,13 @@ test('invalid config.json: checker treated as off', () => {
   assert.ok(!ctx(withDeadEnd('{not json')).includes('tried the cache'));
   assert.ok(!ctx(withDeadEnd('{"deadEndCheck":"yes"}')).includes('tried the cache'));
 });
+
+test('Todoist line follows todoistProject in config.json', () => {
+  const dir = mkDir('p', { git: true, tracked: true });
+  const file = path.join(dir, '.project-memory', 'config.json');
+  assert.ok(!ctx(dir).includes('Todoist'));
+  fs.writeFileSync(file, '{"todoistProject":true}');
+  assert.ok(!ctx(dir).includes('Todoist'));
+  fs.writeFileSync(file, '{"todoistProject":"Work"}');
+  assert.ok(ctx(dir).includes('Todoist sync is on (Todoist project: Work)'));
+});

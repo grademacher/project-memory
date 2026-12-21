@@ -5,7 +5,7 @@ const { readStdinJson, runSafely, pluginDataDir } = require('../lib/io');
 const { resolveProject } = require('../lib/paths');
 const { listUnprocessed, cleanupProcessed } = require('../lib/logs');
 const { buildContext } = require('../lib/context');
-const { readConfig, deadEndCheckOn } = require('../lib/config');
+const { readConfig, deadEndCheckOn, todoistProject } = require('../lib/config');
 const { wasPrompted, markPrompted } = require('../lib/prompted');
 
 const SETUP_PROMPT =
@@ -30,8 +30,14 @@ runSafely(
       errorLog = path.join(project.memDir, 'state', 'errors.log');
       cleanupProcessed(project.memDir, now);
       const unprocessed = listUnprocessed(project.memDir, input.session_id, now);
-      const deadEndCheck = deadEndCheckOn(readConfig(project.memDir));
-      emit(buildContext({ memDir: project.memDir, sessionId: input.session_id, unprocessed, deadEndCheck }));
+      const config = readConfig(project.memDir);
+      emit(buildContext({
+        memDir: project.memDir,
+        sessionId: input.session_id,
+        unprocessed,
+        deadEndCheck: deadEndCheckOn(config),
+        todoistProject: todoistProject(config),
+      }));
       return;
     }
     if (!project.isGit) return;

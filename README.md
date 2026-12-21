@@ -22,6 +22,8 @@ ever committed.
   `archive/`. You approve one plan first.
 - **`/project-memory:dead-ends on|off`** is an optional checker. It flags
   when current work repeats a recorded dead end.
+- **`/project-memory:todoist on <Todoist project>|off`** optionally keeps
+  Todoist in step with the roadmap. See [Todoist sync](#todoist-sync-optional).
 
 ## Where things live
 
@@ -39,6 +41,39 @@ committed and never touches `.gitignore`. The plugin never commits and never
 edits tracked files. The one exception is setup: with your approval it moves
 git-tracked markdown docs that no code or tooling references. Git then shows
 those as deletions for you to commit or restore.
+
+## Todoist sync (optional)
+
+Off by default, and set per project. When it's on, Todoist gets:
+
+- one short task per roadmap item you're working on, with its next step, a
+  pointer to the roadmap item, and a link to its GitHub, Bitbucket or Jira
+  issue or pull request if the roadmap records one;
+- one general task per project for everything else that is queued or waiting
+  to be verified.
+
+Wrap-up lists the Todoist changes in its summary and makes them after you
+approve. Roadmap edits you ask for mid-session are carried over too. An
+item's task is completed when the item moves to Awaiting verification.
+Ticking a task off in Todoist never closes a roadmap item; wrap-up asks.
+
+To turn it on:
+
+1. Connect Todoist, once per computer: turn on the Todoist connector in
+   Claude, or check `/mcp` for an existing Todoist server and, if there is
+   none, run
+   `claude mcp add --transport http todoist https://ai.todoist.net/mcp`.
+   Then sign in through `/mcp` and start a new session.
+2. In each project, run `/project-memory:todoist on <Todoist project>`, for
+   example `/project-memory:todoist on Work`.
+
+Turn it on in only one copy of a project. The memory folder isn't shared
+between computers or clones, so two copies would overwrite each other's
+tasks.
+
+With sync on, task titles, next steps, project and item names, and issue
+links are sent to Todoist. With it off, the plugin sends nothing anywhere.
+The hooks never use the network.
 
 ## Install
 

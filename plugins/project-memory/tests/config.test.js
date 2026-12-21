@@ -142,3 +142,34 @@ test('roadmapKeep ignores non-arrays and non-strings', () => {
   assert.deepStrictEqual(roadmapKeep({ roadmapKeep: 'x' }), []);
   assert.deepStrictEqual(roadmapKeep({ roadmapKeep: ['a', 3, '', ' b '] }), ['a', ' b ']);
 });
+
+test('todoistProject: only a non-blank string turns it on', () => {
+  const { todoistProject } = require('../lib/config');
+  for (const v of [undefined, null, true, 1, '', '  ', ['Work']]) {
+    assert.strictEqual(todoistProject({ todoistProject: v }), null);
+  }
+  assert.strictEqual(todoistProject({ todoistProject: ' Work ' }), 'Work');
+});
+
+test('todoist: off by default; on stores the whole name; off removes it', () => {
+  const { dir, file } = project();
+  assert.strictEqual(run(dir, 'todoist').stdout, 'Todoist sync: off\n');
+  const on = run(dir, 'todoist', 'on', 'Side', 'projects');
+  assert.strictEqual(on.status, 0, on.stderr);
+  assert.strictEqual(on.stdout, 'Todoist sync: on (Todoist project: Side projects)\n');
+  assert.deepStrictEqual(readJson(file), { version: 1, deadEndCheck: false, todoistProject: 'Side projects' });
+  assert.strictEqual(run(dir, 'todoist').stdout, 'Todoist sync: on (Todoist project: Side projects)\n');
+  assert.strictEqual(run(dir, 'todoist', 'OFF').stdout, 'Todoist sync: off\n');
+  assert.deepStrictEqual(readJson(file), { version: 1, deadEndCheck: false });
+});
+
+test('todoist: bad arguments are usage errors and write nothing', () => {
+  const { dir, file } = project();
+  const before = fs.readFileSync(file, 'utf8');
+  for (const args of [['on'], ['on', ' '], ['off', 'x'], ['Work']]) {
+    const r = run(dir, 'todoist', ...args);
+    assert.strictEqual(r.status, 1, args.join(' '));
+    assert.match(r.stderr, /usage/);
+  }
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), before);
+});

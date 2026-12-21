@@ -50,6 +50,11 @@ Its note lines (`active-section`, `legacy-working-agreements`,
 `extra-sections: <a> | <b>`, `undated-verification-rows: <n>`) feed the
 roadmap upkeep in step 3.
 
+If Todoist sync is on (config.json in the memory folder has a
+`todoistProject` name), find this project's Todoist tasks as the skill's
+"Todoist sync" section describes. If the Todoist tools are missing or fail,
+put `Todoist: not available, skipped` in the summary and carry on without it.
+
 ## 3. Draft (internally, nothing written yet)
 
 - A Timeline entry for today, merged into today's heading if it exists.
@@ -105,6 +110,11 @@ roadmap upkeep in step 3.
   otherwise. One item per topic: `research/YYYY-MM-DD-<topic>.md` with a
   one-line scope. Skip a topic an existing research doc already covers.
 - One sessions.md line.
+- If Todoist sync is on:
+  - The issue or pull request URL for a roadmap item, when this session
+    created or worked on one for it and the item doesn't record it yet.
+  - The Todoist changes, from the skill's sync rules, comparing the tasks
+    with the roadmap as it will be after this wrap-up.
 
 ## 4. Present one short summary
 
@@ -121,11 +131,15 @@ Include `Tracked docs:` only when a tracked README or team doc went stale.
 **<doc>**
 3. <change>
 4. Research: save <topic> → research/YYYY-MM-DD-<topic>.md (<one-line scope>)   ← only when a deep dive is proposed
+**todoist**   ← only when Todoist sync is on and something changes
+5. <Add | Update | Complete | Delete | Ask>: <task title> (<reason>)
 Tracked docs: <stale part → suggested text>
 Ground rules: <no change | what changed, or the CLAUDE.md suggestion as text>
 Session: <the sessions.md line>
 Reply ok, or edit/skip by number.
 ```
+
+Skipping a roadmap line also skips the Todoist lines that depend on it.
 
 Then stop and wait for the reply.
 
@@ -139,6 +153,8 @@ Then stop and wait for the reply.
   the question, what was found, the options compared and the conclusion,
   readable cold a month later, with its sources cited (URLs, file paths,
   commits). Never overwrite an existing file.
+- If Todoist sync is on, make the approved Todoist changes once the roadmap
+  is written, then add the `Todoist:` lines for new tasks to the roadmap.
 - For each fold or migration line that was approved as "keep", or
   declined, record the section's exact heading text so it isn't proposed
   again (skip sections that were folded away). This covers Active and
@@ -162,4 +178,5 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/roadmap.js" tidy "${CLAUDE_PROJECT_DIR}"
 node "${CLAUDE_PLUGIN_ROOT}/scripts/session-log.js" done "${CLAUDE_PROJECT_DIR}" "${CLAUDE_SESSION_ID}" <folded ids...>
 ```
 
-- Confirm in one line which docs were updated.
+- Confirm in one line which docs were updated, and any Todoist changes made
+  or failed.

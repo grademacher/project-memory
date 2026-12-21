@@ -5,7 +5,7 @@
     {
       "name": "project-memory",
       "source": "./plugins/project-memory",
-      "description": "Local-only project memory: auto context at session start, silent activity log, /wrap-up and /setup-tracking."
+      "description": "Local project memory: auto context at session start, silent activity log, /wrap-up and /setup-tracking. Optional Todoist sync."
     }
   ]
 }

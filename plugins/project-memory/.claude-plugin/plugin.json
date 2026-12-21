@@ -1,1 +1,1 @@
-{"name":"project-memory","version":"0.1.0","description":"Local-only project memory: auto context at session start, silent activity log, /wrap-up and /setup-tracking."}
+{"name":"project-memory","version":"0.2.0","description":"Local project memory: auto context at session start, silent activity log, /wrap-up and /setup-tracking. Optional Todoist sync."}
